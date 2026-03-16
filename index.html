@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous AI Research Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1a1a;
+    --muted: #888880;
+    --accent: #1a1a2e;
+    --accent2: #e85d26;
+    --accent3: #2e6b4f;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Subtle dot grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #c8c5bc 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  nav {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(245,244,240,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+  }
+  nav .inner { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.06em; font-weight: 500; }
+  .logo span { color: var(--muted); }
+  nav a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: 0.05em; transition: color 0.2s; margin-left: 28px; }
+  nav a:hover { color: var(--accent2); }
+
+  .hero { padding: 96px 0 72px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before { content: '▸'; }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(44px, 6.5vw, 80px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+  h1 em { color: var(--accent2); font-style: normal; }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 28px 0 44px;
+    line-height: 1.85;
+    font-weight: 400;
+  }
+  .hero-sub strong { color: var(--text); font-weight: 600; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 48px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.orange { background: rgba(232,93,38,0.08); border-color: rgba(232,93,38,0.3); color: var(--accent2); }
+  .tag.green { background: rgba(46,107,79,0.07); border-color: rgba(46,107,79,0.25); color: var(--accent3); }
+  .tag.dark { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .hero-img {
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+    margin-top: 56px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, border-color 0.3s;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .hero-img:hover { box-shadow: 0 8px 40px rgba(0,0,0,0.12); border-color: var(--accent2); }
+
+  section { padding: 80px 0; border-top: 1px solid var(--border); }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  h2 {
+    font-size: clamp(26px, 3.5vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    line-height: 1.2;
+    color: var(--accent);
+  }
+  h2 .orange { color: var(--accent2); }
+  h2 .green { color: var(--accent3); }
+
+  p.body { color: var(--muted); max-width: 620px; font-size: 16px; line-height: 1.9; }
+  p.body strong { color: var(--text); font-weight: 600; }
+
+  /* Agent pipeline */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 44px 0 28px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .pipe-step {
+    flex-shrink: 0;
+    text-align: center;
+    padding: 18px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-width: 120px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .pipe-step .icon { font-size: 18px; margin-bottom: 8px; }
+  .pipe-step .name { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--text); display: block; font-weight: 500; }
+  .pipe-step .sub { font-size: 10px; color: var(--muted); margin-top: 3px; display: block; }
+  .pipe-step.hl { border-color: rgba(232,93,38,0.4); background: rgba(232,93,38,0.05); }
+  .pipe-step.hl .name { color: var(--accent2); }
+  .pipe-arrow { flex-shrink: 0; color: var(--muted); font-size: 16px; padding: 0 8px; }
+
+  /* Screenshot grid */
+  .screenshot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 44px; }
+  .screenshot-item { position: relative; cursor: pointer; overflow: hidden; border-radius: 6px; border: 1px solid var(--border); transition: all 0.3s; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+  .screenshot-item:hover { border-color: var(--accent2); box-shadow: 0 6px 28px rgba(0,0,0,0.1); }
+  .screenshot-item img { width: 100%; display: block; transition: transform 0.4s ease; }
+  .screenshot-item:hover img { transform: scale(1.015); }
+  .screenshot-caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 14px; background: linear-gradient(transparent, rgba(245,244,240,0.97)); font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.05em; }
+  .screenshot-item.wide { grid-column: span 2; }
+
+  /* Stack */
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-top: 36px; }
+  .stack-item { padding: 18px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); box-shadow: 0 1px 6px rgba(0,0,0,0.04); }
+  .stack-item .layer { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .stack-item .tool { font-size: 17px; font-weight: 700; color: var(--accent); }
+  .stack-item .desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .stack-item.s1 { border-left: 3px solid var(--accent2); }
+  .stack-item.s2 { border-left: 3px solid var(--accent3); }
+  .stack-item.s3 { border-left: 3px solid var(--accent); }
+
+  /* Lessons */
+  .lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; }
+  .lesson { padding: 22px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); box-shadow: 0 1px 6px rgba(0,0,0,0.04); }
+  .lesson-num { font-family: var(--mono); font-size: 10px; color: var(--accent2); margin-bottom: 10px; font-weight: 500; }
+  .lesson h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
+  .lesson p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+
+  /* Lightbox */
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(26,26,26,0.92); z-index: 1000; align-items: center; justify-content: center; padding: 32px; cursor: pointer; backdrop-filter: blur(6px); }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 88vh; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+  .lightbox-close { position: absolute; top: 22px; right: 28px; font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.5); cursor: pointer; }
+
+  footer { padding: 44px 0; border-top: 1px solid var(--border); }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  footer p { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+  .footer-links { display: flex; gap: 22px; }
+  .footer-links a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--accent2); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .hero > * { animation: fadeUp 0.5s ease both; }
+  .hero .eyebrow { animation-delay: 0.05s; }
+  .hero h1 { animation-delay: 0.15s; }
+  .hero .hero-sub { animation-delay: 0.25s; }
+  .hero .tag-row { animation-delay: 0.35s; }
+
+  @media (max-width: 640px) {
+    .screenshot-grid { grid-template-columns: 1fr; }
+    .screenshot-item.wide { grid-column: span 1; }
+    .lessons { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipe-arrow { transform: rotate(90deg); }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="inner">
+      <div class="logo">research<span>.</span>agent <span>/ v1.0</span></div>
+      <div class="links">
+        <a href="#overview">Overview</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#stack">Stack</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <section class="hero" style="border-top:none; padding-top:80px;" id="overview">
+    <div class="eyebrow">Project — Agentic AI Systems</div>
+    <h1>Autonomous<br><em>Research</em> Agent</h1>
+    <p class="hero-sub">
+      Give it a topic. It plans the queries, calls the tools, filters the sources,
+      and writes the report — <strong>without you prompting each step</strong>.
+      Multi-tool LangChain agent with live execution tracing and source relevance scoring.
+    </p>
+    <div class="tag-row">
+      <span class="tag orange">LangChain Agents</span>
+      <span class="tag orange">Tool Use</span>
+      <span class="tag green">SerpAPI</span>
+      <span class="tag green">FAISS</span>
+      <span class="tag dark">GPT-4</span>
+      <span class="tag">PyPDF</span>
+      <span class="tag">Prompt Engineering</span>
+      <span class="tag">Streamlit</span>
+      <span class="tag">Python</span>
+    </div>
+    <img src="assets/Architecture.jpeg" alt="Autonomous AI Research Assistant Architecture" class="hero-img" onclick="openLightbox(this.src)">
+  </section>
+
+  <section id="pipeline">
+    <div class="section-label">01 — Agent Design</div>
+    <h2>Retrieve → Reason → <span class="orange">Report</span></h2>
+    <p class="body">
+      The agent isn't a prompt — it's a reasoning loop. It decomposes the topic,
+      decides which tools to call, evaluates what came back, and iterates.
+      <strong>Every step is logged</strong> with timing so you can see exactly what happened
+      and why the output looks the way it does.
+    </p>
+
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="icon">🗺️</div>
+        <span class="name">PLAN</span>
+        <span class="sub">Query decomposition</span>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step hl">
+        <div class="icon">🔍</div>
+        <span class="name">WEB SEARCH</span>
+        <span class="sub">SerpAPI</span>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step hl">
+        <div class="icon">📄</div>
+        <span class="name">PDF EXTRACT</span>
+        <span class="sub">PyPDF chunks</span>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="icon">🎯</div>
+        <span class="name">VECTOR RETRIEVE</span>
+        <span class="sub">FAISS top-k</span>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="icon">📊</div>
+        <span class="name">RANK SOURCES</span>
+        <span class="sub">Filter low signal</span>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="icon">📝</div>
+        <span class="name">SYNTHESIZE</span>
+        <span class="sub">GPT-4 + citations</span>
+      </div>
+    </div>
+
+    <img src="assets/Agent_Pipeline.jpeg" alt="Autonomous Research Pipeline" style="width:100%; border-radius:6px; border:1px solid var(--border); cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.06); margin-top:16px;" onclick="openLightbox(this.src)">
+  </section>
+
+  <section id="screenshots">
+    <div class="section-label">02 — Interface</div>
+    <h2>Observable by <span class="green">design</span></h2>
+    <p class="body">
+      Agentic systems are only useful if you trust them. Every run shows the full
+      execution trace — what was searched, what was retrieved, similarity scores,
+      which sources were filtered. The report output includes inline citations
+      so you can verify any claim.
+    </p>
+
+    <div class="screenshot-grid">
+      <div class="screenshot-item wide">
+        <img src="assets/Agent_Activity_Log.jpeg" alt="Agent Activity Log" onclick="openLightbox(this.src)">
+        <div class="screenshot-caption">agent_activity_log — live reasoning trace · 5 steps · 20 sources · 7.8s</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="assets/Research_Dashboard.jpeg" alt="Research Dashboard" onclick="openLightbox(this.src)">
+        <div class="screenshot-caption">research_dashboard — source breakdown + key findings</div>
+      </div>
+      <div class="screenshot-item">
+        <img src="assets/Source_Analysis_View.jpeg" alt="Source Analysis View" onclick="openLightbox(this.src)">
+        <div class="screenshot-caption">source_analysis — relevance scoring · 20 total · 4 filtered out</div>
+      </div>
+      <div class="screenshot-item wide">
+        <img src="assets/Report_Output.jpeg" alt="Report Output" onclick="openLightbox(this.src)">
+        <div class="screenshot-caption">report_output — synthesized from 20 sources · 1,240 words · inline citations · export to PDF/Markdown</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="section-label">03 — Tech Stack</div>
+    <h2>The <span class="orange">stack</span></h2>
+    <div class="stack-grid">
+      <div class="stack-item s1">
+        <div class="layer">Agent Framework</div>
+        <div class="tool">LangChain</div>
+        <div class="desc">Agent loop, tool definitions, ReAct reasoning</div>
+      </div>
+      <div class="stack-item s1">
+        <div class="layer">LLM</div>
+        <div class="tool">GPT-4</div>
+        <div class="desc">Query planning, synthesis, citation grounding</div>
+      </div>
+      <div class="stack-item s2">
+        <div class="layer">Web Search</div>
+        <div class="tool">SerpAPI</div>
+        <div class="desc">Real-time web retrieval with relevance pre-filter</div>
+      </div>
+      <div class="stack-item s2">
+        <div class="layer">Vector Store</div>
+        <div class="tool">FAISS</div>
+        <div class="desc">Semantic retrieval across all ingested chunks</div>
+      </div>
+      <div class="stack-item s3">
+        <div class="layer">Document Parsing</div>
+        <div class="tool">PyPDF</div>
+        <div class="desc">PDF extraction, chunking, embedding pipeline</div>
+      </div>
+      <div class="stack-item s3">
+        <div class="layer">Frontend</div>
+        <div class="tool">Streamlit</div>
+        <div class="desc">Live trace, source breakdown, report export</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">04 — What I Learned</div>
+    <h2>Honest <span class="orange">takeaways</span></h2>
+    <div class="lessons">
+      <div class="lesson">
+        <div class="lesson-num">01</div>
+        <h3>Query decomposition is where the quality gap starts</h3>
+        <p>A broad topic like "AI ethics" returns noise. Decomposing into "AI ethics bias fairness 2024 research" + "EU AI Act enforcement timeline" + "algorithmic discrimination case studies" returns signal. The planner step pays for itself immediately.</p>
+      </div>
+      <div class="lesson">
+        <div class="lesson-num">02</div>
+        <h3>Source filtering before synthesis matters as much as retrieval</h3>
+        <p>Passing all 20 retrieved sources to GPT-4 produces worse reports than passing the top 10 after relevance scoring. The LLM gets confused by low-relevance content — filtering is a quality lever, not just an efficiency optimization.</p>
+      </div>
+      <div class="lesson">
+        <div class="lesson-num">03</div>
+        <h3>Execution tracing makes debugging tractable</h3>
+        <p>When an agent produces a bad output, you need to know which step failed — bad retrieval, bad synthesis, or bad planning. Without the step-level log, debugging an agentic system is guesswork. The logger was the most underrated part of this build.</p>
+      </div>
+      <div class="lesson">
+        <div class="lesson-num">04</div>
+        <h3>Citation grounding requires explicit prompt engineering</h3>
+        <p>Left unconstrained, GPT-4 synthesizes confidently from its weights rather than the retrieved context. The fix: explicit instructions to cite every claim, plus a "don't invent facts" directive. Output quality jumped significantly with those two additions.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <p>Autonomous AI Research Assistant — LangChain · GPT-4 · SerpAPI · FAISS</p>
+      <div class="footer-links">
+        <a href="https://github.com/yourusername/autonomous-research-assistant">GitHub</a>
+        <a href="README.md">README</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-close">[ esc to close ]</div>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
